@@ -1,4 +1,5 @@
 using ObjectOrientedPractics.Model;
+using ObjectOrientedPractics.Model.Enums;
 using ObjectOrientedPractics.View.Tabs;
 
 namespace ObjectOrientedPractics
@@ -20,7 +21,7 @@ namespace ObjectOrientedPractics
         {
             InitializeComponent();
 
-            
+
             itemsTab1.Items = _store.Items;
             customerTab1.Customers = _store.Customers;
             ordersTab1.Customers = _store.Customers;
@@ -52,6 +53,11 @@ namespace ObjectOrientedPractics
                 ordersTab1.Customers = _store.Customers;
                 ordersTab1.UpdateOrders();
             }
+        }
+
+        private void itemsTab1_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

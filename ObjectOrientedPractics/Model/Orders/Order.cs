@@ -6,7 +6,7 @@ namespace ObjectOrientedPractics.Model.Orders
     /// <summary>
     /// Хранит данные о заказе.
     /// </summary>
-    public class Order
+    public class Order : IEquatable<Order>
     {
         /// <summary>
         /// Уникальный идентификатор заказа.
@@ -125,6 +125,34 @@ namespace ObjectOrientedPractics.Model.Orders
             Address = address;
             Items = new List<Item>(items);
             Status = OrderStatus.New;
+        }
+
+        /// <summary>
+        /// Определяет, равен ли заданный заказ текущему.
+        /// </summary>
+        public bool Equals(Order other)
+        {
+            if (other is null) return false;
+            if (ReferenceEquals(this, other)) return true;
+            return Id == other.Id;
+        }
+
+        /// <summary>
+        /// Определяет, равен ли заданный объект текущему заказу.
+        /// </summary>
+        public override bool Equals(object obj)
+        {
+            if (obj is null) return false;
+            if (ReferenceEquals(this, obj)) return true;
+            return obj is Order other && Equals(other);
+        }
+
+        /// <summary>
+        /// Возвращает хэш-код для текущего заказа.
+        /// </summary>
+        public override int GetHashCode()
+        {
+            return Id.GetHashCode();
         }
     }
 }

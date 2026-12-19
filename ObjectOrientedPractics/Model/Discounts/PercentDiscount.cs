@@ -5,7 +5,7 @@ namespace ObjectOrientedPractics.Model
     /// <summary>
     /// Процентная скидка на определенную категорию товаров.
     /// </summary>
-    public class PercentDiscount : IDiscount
+    public class PercentDiscount : IDiscount, IComparable<PercentDiscount>
     {
         /// <summary>
         /// Категория товаров, на которую действует скидка.
@@ -90,6 +90,15 @@ namespace ObjectOrientedPractics.Model
             {
                 _currentPercent = newPercent;
             }
+        }
+
+        /// <summary>
+        /// Сравнивает текущую скидку с другой по проценту скидки.
+        /// </summary>
+        public int CompareTo(PercentDiscount other)
+        {
+            if (other is null) return 1;
+            return _currentPercent.CompareTo(other._currentPercent);
         }
     }
 }

@@ -5,7 +5,7 @@ namespace ObjectOrientedPractics.Model;
 /// <summary>
 /// Хранит данные о товаре.
 /// </summary>
-public class Item
+public class Item : ICloneable, IEquatable<Item>, IComparable<Item>, IComparable
 {
     /// <summary>
     /// Id товара.
@@ -108,6 +108,65 @@ public class Item
         Cost = cost;
         Category = category;
         _id = IdGenerator.GetNextId();
+    }
+
+    /// <summary>
+    /// Создает полную копию текущего товара.
+    /// </summary>
+    public object Clone()
+    {
+        return new Item(Name, Info, Cost, Category);
+    }
+
+    /// <summary>
+    /// Определяет, равен ли заданный товар текущему.
+    /// </summary>
+    public bool Equals(Item other)
+    {
+        if (other is null) return false;
+        if (ReferenceEquals(this, other)) return true;
+
+        return Name == other.Name &&
+               Info == other.Info &&
+               Cost.Equals(other.Cost) &&
+               Category == other.Category;
+    }
+
+    /// <summary>
+    /// Определяет, равен ли заданный объект текущему товару.
+    /// </summary>
+    public override bool Equals(object obj)
+    {
+        if (obj is null) return false;
+        if (ReferenceEquals(this, obj)) return true;
+        return obj is Item other && Equals(other);
+    }
+
+    /// <summary>
+    /// Возвращает хэш-код для текущего товара.
+    /// </summary>
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Name, Info, Cost, (int)Category);
+    }
+
+    /// <summary>
+    /// Сравнивает текущий товар с другим по стоимости.
+    /// </summary>
+    public int CompareTo(Item other)
+    {
+        if (other is null) return 1;
+        return Cost.CompareTo(other.Cost);
+    }
+
+    /// <summary>
+    /// Сравнивает текущий товар с объектом.
+    /// </summary>
+    public int CompareTo(object obj)
+    {
+        if (obj is null) return 1;
+        if (obj is Item other) return CompareTo(other);
+        throw new ArgumentException("Объект не является Item");
     }
 
 }

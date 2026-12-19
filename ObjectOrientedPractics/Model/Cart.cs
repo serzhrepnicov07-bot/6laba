@@ -3,7 +3,7 @@
     /// <summary>
     /// Хранит данные о корзине товаров покупателя.
     /// </summary>
-    public class Cart
+    public class Cart : ICloneable
     {
         /// <summary>
         /// Список товаров в корзине.
@@ -46,6 +46,23 @@
         public Cart()
         {
             _items = new List<Item>();
+        }
+
+        /// <summary>
+        /// Создает глубокую копию текущей корзины вместе со всеми товарами.
+        /// </summary>
+        public object Clone()
+        {
+            var cartCopy = new Cart();
+            if (Items != null)
+            {
+                cartCopy.Items = new System.Collections.Generic.List<Item>();
+                foreach (var item in Items)
+                {
+                    cartCopy.Items.Add((Item)item.Clone());
+                }
+            }
+            return cartCopy;
         }
     }
 }

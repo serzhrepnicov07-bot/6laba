@@ -116,6 +116,7 @@ namespace ObjectOrientedPractics
             itemsTab1.Name = "itemsTab1";
             itemsTab1.Size = new Size(907, 632);
             itemsTab1.TabIndex = 0;
+            itemsTab1.Load += itemsTab1_Load;
             // 
             // TabControl
             // 
@@ -148,7 +149,6 @@ namespace ObjectOrientedPractics
         }
 
         #endregion
-
         private TabPage OrdersTabPage;
         private OrdersTab ordersTab1;
         private TabPage CartsTabPage;

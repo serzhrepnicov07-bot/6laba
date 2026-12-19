@@ -3,7 +3,7 @@
     /// <summary>
     /// Скидка накопительных баллов.
     /// </summary>
-    public class PointsDiscount : IDiscount
+    public class PointsDiscount : IDiscount, IComparable<PointsDiscount>
     {
         /// <summary>
         /// Количество накопленных баллов.
@@ -61,6 +61,15 @@
 
             double totalCost = items.Sum(i => i.Cost);
             _points += (int)Math.Ceiling(totalCost * 0.1); // Округление в большую сторону
+        }
+
+        /// <summary>
+        /// Сравнивает текущую скидку с другой по количеству баллов.
+        /// </summary>
+        public int CompareTo(PointsDiscount other)
+        {
+            if (other is null) return 1;
+            return _points.CompareTo(other._points);
         }
     }
 }

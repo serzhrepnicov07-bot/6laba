@@ -123,7 +123,7 @@ namespace ObjectOrientedPractics.View.Tabs
                     _selectedPriorityOrder = priorityOrder;
                     DeliveryTimeLabel.Visible = true;
                     DeliveryTimeComboBox.Visible = true;
-                    DeliveryTimeComboBox.SelectedItem = priorityOrder.DesiredTime; 
+                    DeliveryTimeComboBox.SelectedItem = priorityOrder.DesiredTime;
                 }
                 else
                 {

@@ -197,7 +197,7 @@
             DiscountAmountLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             DiscountAmountLabel.AutoSize = true;
             DiscountAmountLabel.Font = new Font("Microsoft Sans Serif", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 204);
-            DiscountAmountLabel.Location = new Point(742, 418);
+            DiscountAmountLabel.Location = new Point(731, 418);
             DiscountAmountLabel.Name = "DiscountAmountLabel";
             DiscountAmountLabel.Size = new Size(49, 24);
             DiscountAmountLabel.TabIndex = 15;
@@ -230,7 +230,7 @@
             TotalLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             TotalLabel.AutoSize = true;
             TotalLabel.Font = new Font("Microsoft Sans Serif", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 204);
-            TotalLabel.Location = new Point(742, 572);
+            TotalLabel.Location = new Point(731, 572);
             TotalLabel.Name = "TotalLabel";
             TotalLabel.Size = new Size(49, 24);
             TotalLabel.TabIndex = 18;

@@ -2,7 +2,7 @@
 
 namespace ObjectOrientedPractics.Model
 {
-    public class Address
+    public class Address : ICloneable, IEquatable<Address>
     {
         /// <summary>
         /// Почтовый индекс.
@@ -144,5 +144,48 @@ namespace ObjectOrientedPractics.Model
             Building = building;
             Apartment = apartment;
         }
+
+        /// <summary>
+        /// Создает полную копию текущего объекта адреса.
+        /// </summary>
+        public object Clone()
+        {
+            return new Address(Index, Country, City, Street, Building, Apartment);
+        }
+
+        /// <summary>
+        /// Определяет, равен ли заданный адрес текущему объекту.
+        /// </summary>
+        public bool Equals(Address other)
+        {
+            if (other is null) return false;
+            if (ReferenceEquals(this, other)) return true;
+
+            return Index == other.Index &&
+                   Country == other.Country &&
+                   City == other.City &&
+                   Street == other.Street &&
+                   Building == other.Building &&
+                   Apartment == other.Apartment;
+        }
+
+        /// <summary>
+        /// Определяет, равен ли заданный объект текущему адресу.
+        /// </summary>
+        public override bool Equals(object obj)
+        {
+            if (obj is null) return false;
+            if (ReferenceEquals(this, obj)) return true;
+            return obj is Address other && Equals(other);
+        }
+
+        /// <summary>
+        /// Возвращает хэш-код для текущего объекта адреса.
+        /// </summary>
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Index, Country, City, Street, Building, Apartment);
+        }
+
     }
 }
