@@ -71,7 +71,6 @@ namespace ObjectOrientedPractics.Services
             return result;
         }
 
-        #region Критерии фильтрации и сортировки для Item
 
         /// <summary>
         /// Фильтрация товаров со стоимостью выше 5000.
@@ -104,7 +103,5 @@ namespace ObjectOrientedPractics.Services
         {
             return x1.Cost > x2.Cost;
         }
-
-        #endregion
     }
 }
