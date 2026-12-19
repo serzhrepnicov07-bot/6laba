@@ -1,5 +1,6 @@
 ﻿using ObjectOrientedPractics.Model;
 using ObjectOrientedPractics.Model.Enums;
+using ObjectOrientedPractics.Services;
 
 namespace ObjectOrientedPractics.View.Tabs
 {
@@ -19,6 +20,11 @@ namespace ObjectOrientedPractics.View.Tabs
         private Item _currentItem;
 
         /// <summary>
+        /// Список отображаемых товаров с учетом поиска и сортировки.
+        /// </summary>
+        private List<Item> _displayedItems = new List<Item>();
+
+        /// <summary>
         /// Флаг, предотвращающий рекурсивные вызовы обработчиков.
         /// </summary>
         private bool _isUpdating;
@@ -32,7 +38,10 @@ namespace ObjectOrientedPractics.View.Tabs
             set
             {
                 _items = value;
-                UpdateItemsListBox();
+                if (_items != null)
+                {
+                    ApplyFilterAndSort();
+                }
             }
         }
 
@@ -47,6 +56,12 @@ namespace ObjectOrientedPractics.View.Tabs
                 CategoryComboBox.Items.Add(category);
             }
             CategoryComboBox.SelectedIndex = 0;
+            OrderByComboBox.Items.Clear();
+            //Варианты сортировки
+            OrderByComboBox.Items.Add("Name");
+            OrderByComboBox.Items.Add("Cost (Ascending)");
+            OrderByComboBox.Items.Add("Cost (Descending)");
+            OrderByComboBox.SelectedIndex = 0;
         }
 
         /// <summary>
@@ -92,6 +107,58 @@ namespace ObjectOrientedPractics.View.Tabs
             _isUpdating = false;
         }
 
+        private void ApplyFilterAndSort()
+        {
+            if (_items == null) return;
+
+            List<Item> filtered = _items;
+            string searchText = FindTextBox.Text.Trim();
+
+            if (!string.IsNullOrEmpty(searchText))
+            {
+                filtered = DataTools.Filter(_items, item =>
+                    item.Name != null && item.Name.IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+
+            Func<Item, Item, bool> compareFunc = DataTools.CompareByName;
+
+            switch (OrderByComboBox.SelectedIndex)
+            {
+                case 1:
+                    compareFunc = DataTools.CompareByCostAscending;
+                    break;
+                case 2:
+                    compareFunc = DataTools.CompareByCostDescending;
+                    break;
+                default:
+                    compareFunc = DataTools.CompareByName;
+                    break;
+            }
+
+            _displayedItems = DataTools.Sort(filtered, compareFunc);
+
+            ItemsListBox.SelectedIndexChanged -= ItemsListBox_SelectedIndexChanged;
+            ItemsListBox.Items.Clear();
+
+            foreach (var item in _displayedItems)
+            {
+                ItemsListBox.Items.Add(item.Name);
+            }
+
+            if (_currentItem != null && _displayedItems.Contains(_currentItem))
+            {
+                ItemsListBox.SelectedIndex = _displayedItems.IndexOf(_currentItem);
+                FillItemInfo(_currentItem);
+            }
+            else
+            {
+                ItemsListBox.SelectedIndex = -1;
+                ClearItemInfo();
+            }
+
+            ItemsListBox.SelectedIndexChanged += ItemsListBox_SelectedIndexChanged;
+        }
+
         /// <summary>
         /// Заполняет поля данными выбранного товара.
         /// </summary>
@@ -125,7 +192,7 @@ namespace ObjectOrientedPractics.View.Tabs
                 return;
             }
 
-            _currentItem = _items[ItemsListBox.SelectedIndex];
+            _currentItem = _displayedItems[ItemsListBox.SelectedIndex];
             FillItemInfo(_currentItem);
         }
 
@@ -134,6 +201,11 @@ namespace ObjectOrientedPractics.View.Tabs
         /// </summary>
         private void AddButton_Click(object sender, EventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(NameTextBox.Text))
+            {
+                return;
+            }
+
             double cost = 0;
             double.TryParse(CostTextBox.Text, out cost);
 
@@ -146,37 +218,27 @@ namespace ObjectOrientedPractics.View.Tabs
             Item newItem = new Item(NameTextBox.Text, DescriptionTextBox.Text, cost, cat);
 
             _items.Add(newItem);
-            ItemsListBox.Items.Add(newItem.Name);
-
-            // Очищаем поля
-            NameTextBox.Clear();
-            DescriptionTextBox.Clear();
-            CostTextBox.Clear();
-            ItemsListBox.SelectedIndex = -1;
             _currentItem = null;
+
+            ApplyFilterAndSort();
+
+            ClearItemInfo();
+            ItemsListBox.SelectedIndex = -1;
         }
 
         /// <summary>
-        /// Обрабатывает нажатие кнопки Remove. Удаляет выбранный товар.
+        /// Обрабатывает нажатие на кнопку удаления товара.
         /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
         private void RemoveButton_Click(object sender, EventArgs e)
         {
             if (_currentItem == null) return;
 
-            int index = ItemsListBox.SelectedIndex;
-            _items.RemoveAt(index);
-            ItemsListBox.Items.RemoveAt(index);
-
+            _items.Remove(_currentItem);
             _currentItem = null;
 
-            if (ItemsListBox.Items.Count > 0)
-            {
-                ItemsListBox.SelectedIndex = Math.Min(index, ItemsListBox.Items.Count - 1);
-            }
-            else
-            {
-                ClearItemInfo();
-            }
+            ApplyFilterAndSort();
         }
 
         /// <summary>
@@ -208,6 +270,7 @@ namespace ObjectOrientedPractics.View.Tabs
             try
             {
                 _currentItem.Name = NameTextBox.Text;
+                ApplyFilterAndSort();
                 NameTextBox.BackColor = Color.White;
             }
             catch
@@ -249,6 +312,26 @@ namespace ObjectOrientedPractics.View.Tabs
         {
             if (_isUpdating || _currentItem == null) return;
             _currentItem.Category = (Category)CategoryComboBox.SelectedItem;
+        }
+
+        /// <summary>
+        /// Обрабатывает изменение текста в поле поиска, выполняя фильтрацию списка товаров.
+        /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
+        private void FindTextBox_TextChanged(object sender, EventArgs e)
+        {
+            ApplyFilterAndSort();
+        }
+
+        /// <summary>
+        /// Обрабатывает выбор способа сортировки в выпадающем списке, переупорядочивая список товаров.
+        /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Данные события.</param>
+        private void OrderByComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ApplyFilterAndSort();
         }
     }
 }
